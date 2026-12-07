@@ -1,138 +1,115 @@
-# UN-SDG East Africa Dashboard Project
+# East Africa SDG Indicator Pipeline
 
-*SDG monitoring and analytics dashboard supporting East African governance and policy decisions; Python.*
+**What:** A Python workflow that retrieves public UN SDG indicator observations. **Why:** Make the source-to-analysis step easier to inspect and reproduce for development and policy analysis.
 
-![category](https://img.shields.io/badge/category-monitoring-evaluation-8B5CF6?style=flat-square) ![language](https://img.shields.io/badge/language-Python-2563EB?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-16A34A?style=flat-square) ![maintenance](https://img.shields.io/badge/maintenance-active-16A34A?style=flat-square) ![repo](https://img.shields.io/badge/repo-un--sdg--east--africa-111827?style=flat-square)
+Independent portfolio project. It is not commissioned by or affiliated with a UN agency.
 
----
+## Screenshot
 
-## 📌 Overview
-This project builds a reproducible **data science + Power BI dashboard** to track progress on the United Nations Sustainable Development Goals (SDGs) across East African countries. It integrates open datasets from the UN, World Bank, WHO, and UNICEF, applies AI/ML forecasting, and delivers actionable insights for policymakers, NGOs, and donors.
+![SDG pipeline screenshot placeholder](docs/screenshots/sdg-pipeline-overview.png)
 
-## 🎯 Objectives
-- Collect and harmonize official UN/World Bank indicators.
-- Build a **star schema** for clean analytics.
-- Apply **AI/ML models** (Prophet, anomaly detection, composite scoring).
-- Visualize results in **Power BI** with interactive maps, KPIs, and forecasts.
-- Provide transparent documentation and governance for reproducibility.
+Replace this placeholder with a screenshot of the actual ingestion output or a verified report. Do not publish a mock dashboard as a live result.
 
-## 🌍 Scope
-Countries covered: Kenya, Uganda, Tanzania, Rwanda, Burundi, South Sudan, and optionally DRC.  
-Indicators: Health (SDG 3), Education (SDG 4), Water & Sanitation (SDG 6), Climate (SDG 13).
+## Problem and intended users
 
-## 🛠️ Tech Stack
-- **Python** (pandas 2.3.3, pyarrow 22.0.0, scikit-learn 1.7.2, prophet 1.2.1)
-- **Virtual Environment** (.ds-env) for reproducibility
-- **Power BI Desktop** for visualization
-- **GitHub** for version control & CI/CD
-- **Open-source tools**: Prefect (pipelines), MkDocs (documentation)
+Programme analysts and policy teams need indicator values with clear source references, geography, time period and definitions. This repository currently provides a starting point for retrieving UN SDG indicator observations and saving them for later analysis.
 
-## 📊 Key Insights
-- Forecasts show which countries are **on track vs. off track** for 2030 SDG targets.
-- Anomaly detection highlights **sudden declines** in food security or health.
-- Composite SDG Index enables **prioritization of funding** and interventions.
-- Dashboards connect SDG data to **UN challenges** like famine, conflict, and climate shocks.
+## Current scope
 
-## 📂 Project Structure
+- Python ingestion through the UN SDG Global Database API.
+- The checked example retrieves indicator 3.2.1 (under-five mortality rate).
+- The ingestion function accepts an indicator code and an optional area code.
+- The current script writes the retrieved records to a JSON file in the raw-data directory.
 
-```
-un-sdg-eastafrica/
-├─ src/                          # Python source code
-│  ├─ ingest/                   # Data ingestion scripts
-│  │  ├─ pull_un_sdg.py        # Fetch UN SDG Indicator data
-│  │  └─ pull_worldbank.py     # Fetch World Bank population data
-│  ├─ transform/                # Data transformation scripts
-│  │  ├─ harmonize_units.py    # Standardize and clean data
-│  │  └─ build_star_schema.py  # Create analytics-ready schema
-│  └─ utils/
-│     └─ io.py                  # Path configuration for data directories
-├─ notebooks/                    # Jupyter notebooks for EDA & modeling
-├─ data_raw/                     # Raw datasets (git-ignored)
-│  ├─ un_sdg_3_2_1.json        # UN Under-5 mortality rate data
-│  └─ wb_population.json        # World Bank population data
-├─ data_curated/                 # Cleaned parquet/CSV files
-│  ├─ sdg_3_2_1.parquet        # Standardized UN SDG data
-│  ├─ dim_country.parquet       # Country dimension table
-│  ├─ dim_time.parquet          # Time dimension table
-│  ├─ dim_indicator.parquet     # Indicator dimension table
-│  └─ fact_indicator.parquet    # Fact table with measures
-├─ bi/                           # Power BI models and reports
-├─ docs/                         # Documentation (dictionary, governance, runbook)
-├─ requirements.txt              # Python package dependencies
-├─ .env                          # Environment variables (git-ignored)
-└─ README.md                     # This file
-```
+The repository name describes the intended East Africa focus. Do not interpret the current sample script as a completed multi-country, multi-indicator dashboard.
 
-## 🚀 Quick Start
+## Stack
 
-### 1. Clone & Setup
+- Python
+- pandas
+- requests
+- UN SDG Global Database API
+- Git for version control
+
+## 60-second quickstart
+
 ```bash
 git clone https://github.com/collins-muchiri/un-sdg-east-africa.git
-cd un-sdg-eastafrica
+cd un-sdg-east-africa
+python -m venv .venv
 ```
 
-### 2. Create Virtual Environment
+Activate the environment:
+
 ```bash
-python -m venv .ds-env
-.\.ds-env\Scripts\activate       # On Windows
-source .ds-env/bin/activate      # On macOS/Linux
+# Windows PowerShell
+.venv\\Scripts\\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
 ```
 
-### 3. Install Dependencies
+Install requirements and run the current ingestion example:
+
 ```bash
 pip install -r requirements.txt
-```
 
-### 4. Run Data Ingestion
-```bash
+# Windows PowerShell
+$env:PYTHONPATH = "src"
 python src/ingest/pull_un_sdg.py
-python src/ingest/pull_worldbank.py
+
+# macOS / Linux
+PYTHONPATH=src python src/ingest/pull_un_sdg.py
 ```
 
-### 5. Transform Data
-```bash
-python src/transform/harmonize_units.py
-python src/transform/build_star_schema.py
+Expected output: a JSON file containing the retrieved observations. The script requires network access to the UN SDG API.
+
+## Architecture
+
+```text
+UN SDG Global Database API
+        |
+        v
+src/ingest/pull_un_sdg.py
+        |  requests + pandas
+        v
+Raw JSON output
+        |
+        v
+Further validation, transformation and reporting
+        (planned / verify committed artefacts before use)
 ```
 
-### 6. Launch Jupyter
-```bash
-jupyter lab
-```
+## Results
 
-## 📦 Dependencies
-- **Data Processing**: pandas 2.3.3, numpy 2.3.5, scipy 1.16.3, pyarrow 22.0.0
-- **Machine Learning**: scikit-learn 1.7.2, prophet 1.2.1, statsmodels 0.14.5
-- **Visualization**: matplotlib 3.10.7, seaborn 0.13.2
-- **Development**: black 25.11.0, flake8 7.3.0, isort 7.0.0, pre-commit 4.4.0
-- **Configuration**: python-dotenv 1.2.1, pydantic 2.12.4
+**Implemented and checkable:** `fetch_indicator()` requests the UN SDG API, converts the returned records to a pandas DataFrame, and the script saves the selected indicator response as JSON.
 
-## 📋 Data Pipeline
-1. **Ingest**: Fetch raw data from UN & World Bank APIs
-2. **Harmonize**: Standardize units, handle nulls, add ISO codes
-3. **Transform**: Build star schema for BI consumption
-4. **Analyze**: EDA, anomaly detection, forecasting
-5. **Visualize**: Power BI dashboards + insights export
+**Not claimed:** no published performance benchmark, complete East Africa indicator panel, validated SDG composite index or publicly accessible Power BI dashboard is asserted by this README. Add those claims only after the corresponding data, code and report files are committed and reviewed.
 
-## 📝 Environment Variables
-Create a `.env` file in the project root:
-```
-DATA_DIR_RAW=./data_raw
-DATA_DIR_CURATED=./data_curated
-```
+## Data sources
 
-## 🤝 Contributing
-1. Create a feature branch (`git checkout -b feature/your-feature`)
-2. Commit changes (`git commit -m "Add your feature"`)
-3. Push to branch (`git push origin feature/your-feature`)
-4. Open a Pull Request
+- **Implemented:** [UN SDG Global Database API](https://unstats.un.org/SDGAPI/swagger/), endpoint `/sdg/Indicator/Data`; the current example calls indicator `3.2.1`.
+- **Planned / not verified as implemented:** World Bank indicator integration. The current `src/ingest/pull_worldbank.py` file is empty.
+- Other sources such as WHO or UNICEF are not listed as active inputs until ingestion code and provenance records are present.
 
-## 📄 License
-See `LICENSE` file for details.
+## Limitations
 
-## 📧 Contact
-For questions or collaboration, contact the project maintainers on GitHub.
+- The checked ingestion example is a narrow starting point, not a complete M&E indicator framework.
+- Country, time-period and disaggregation validation still need to be formalised.
+- The World Bank fetcher is currently empty; do not combine World Bank data into analysis until that integration is implemented and tested.
+- A Power BI dashboard or live hosted dashboard was not verified in the repository during this review.
+- API availability, revisions and indicator metadata can affect repeatability. Record retrieval date and source metadata with each extract.
+- Indicator values are not, by themselves, evidence of programme attribution or intervention impact.
 
-## Contribution and license
+## Roadmap
 
-Issues and pull requests are welcome: please open an issue describing the proposed change before submitting substantive work. This project is released under the MIT License.
+1. Implement and test multi-indicator and country-level ingestion.
+2. Complete the World Bank integration or remove it from the documented scope.
+3. Add schema checks for indicator, geography, year, unit and disaggregation.
+4. Add a data dictionary, source register and retrieval timestamp to each extract.
+5. Build and commit a reproducible transformation layer.
+6. Publish a Power BI report only after its source data and measures can be reproduced from the repository.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
